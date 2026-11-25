@@ -7,6 +7,11 @@ models:
         tests:
           - not_null
           - unique
+      - name: ano
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 2000 and 2030"
 
   - name: dim_empresa
     columns:
@@ -14,6 +19,9 @@ models:
         tests:
           - not_null
           - unique
+      - name: empresa_nome
+        tests:
+          - not_null
 
   - name: dim_aeroporto
     columns:
@@ -21,6 +29,9 @@ models:
         tests:
           - not_null
           - unique
+      - name: nome
+        tests:
+          - not_null
 
   - name: fct_voos_mensal
     columns:
@@ -53,3 +64,33 @@ models:
               arguments:
                 to: ref('dim_aeroporto')
                 field: sigla
+
+      - name: decolagens
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: passageiros_pagos
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: passageiros_gratis
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: horas_voadas
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: distancia_voada_km
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
