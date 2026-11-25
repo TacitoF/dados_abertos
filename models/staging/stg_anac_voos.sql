@@ -1,0 +1,27 @@
+select
+    cast(ano as int) as ano,
+    cast(mes as int) as mes,
+    empresa_sigla,
+    empresa_nome,
+    {{ converter_numero('decolagens', 'int') }} as decolagens,
+    {{ converter_numero('horas_voadas', 'float') }} as horas_voadas,
+    {{ converter_numero('passageiros_pagos', 'int') }} as passageiros_pagos,
+    {{ converter_numero('passageiros_gratis', 'int') }} as passageiros_gratis,
+    {{ converter_numero('distancia_voada_km', 'float') }} as distancia_voada_km,
+    aeroporto_de_origem_sigla,
+    aeroporto_de_origem_nome,
+    aeroporto_de_origem_uf,
+    aeroporto_de_origem_regiao,
+    aeroporto_de_origem_pais,
+    aeroporto_de_origem_continente,
+    aeroporto_de_destino_sigla,
+    aeroporto_de_destino_nome,
+    aeroporto_de_destino_uf,
+    aeroporto_de_destino_regiao,
+    aeroporto_de_destino_pais,
+    aeroporto_de_destino_continente,
+    empresa_nacionalidade,
+    natureza,
+    grupo_de_voo
+
+from {{ source('anac', 'dados_estatisticos') }}

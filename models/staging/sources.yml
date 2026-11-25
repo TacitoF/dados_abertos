@@ -1,0 +1,6 @@
+sources:
+  - name: anac
+    database: analytics
+    schema: raw_anac
+    tables:
+      - name: dados_estatisticos
