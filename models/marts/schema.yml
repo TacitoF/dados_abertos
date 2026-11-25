@@ -94,3 +94,47 @@ models:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
+
+      - name: fct_carga_mensal
+        columns:
+          - name: sk_empresa
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: ref('dim_empresa')
+                    field: sk_empresa
+
+          - name: data
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: ref('dim_tempo')
+                    field: data
+
+          - name: aeroporto_de_origem_sigla
+            tests:
+              - relationships:
+                  arguments:
+                    to: ref('dim_aeroporto')
+                    field: sigla
+
+          - name: aeroporto_de_destino_sigla
+            tests:
+              - relationships:
+                  arguments:
+                    to: ref('dim_aeroporto')
+                    field: sigla
+
+          - name: carga_paga_kg
+            tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: ">= 0"
+                    
+          - name: bagagem_kg
+            tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: ">= 0"
