@@ -5,7 +5,7 @@
 ) }}
 
 select
-    {{ dbt_utils.generate_surrogate_key(['empresa_sigla', 'empresa_nome']) }} as sk_empresa,
+    {{ chave_empresa() }} as sk_empresa,
     {{ data_do_mes('ano', 'mes') }} as data,
     aeroporto_de_origem_sigla,
     aeroporto_de_destino_sigla,

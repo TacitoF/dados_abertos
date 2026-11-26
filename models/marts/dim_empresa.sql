@@ -1,7 +1,7 @@
 {{ config(materialized='table') }}
 
 select
-    {{ dbt_utils.generate_surrogate_key(['empresa_sigla', 'empresa_nome']) }} as sk_empresa,
+    {{ chave_empresa() }} as sk_empresa,
     empresa_sigla,
     empresa_nome,
     max(empresa_nacionalidade) as empresa_nacionalidade
