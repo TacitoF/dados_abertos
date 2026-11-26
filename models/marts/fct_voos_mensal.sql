@@ -6,7 +6,7 @@
 
 select
     {{ dbt_utils.generate_surrogate_key(['empresa_sigla', 'empresa_nome']) }} as sk_empresa,
-    make_date(ano, mes, 1) as data,
+    {{ data_do_mes('ano', 'mes') }} as data,
     aeroporto_de_origem_sigla,
     aeroporto_de_destino_sigla,
     natureza,
@@ -19,5 +19,5 @@ select
 from {{ ref('stg_anac_voos') }}
 
 {% if is_incremental() %}
-where make_date(ano, mes, 1) >= (select max(data) from {{ this }})
+where {{ data_do_mes('ano', 'mes') }} >= (select max(data) from {{ this }})
 {% endif %}

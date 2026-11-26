@@ -11,7 +11,7 @@ select
     -- chave da empresa, gerada do mesmo jeito que na dim_empresa
     {{ dbt_utils.generate_surrogate_key(['empresa_sigla', 'empresa_nome']) }} as sk_empresa,
     -- primeiro dia do mês, para casar com dim_tempo.data
-    make_date(ano, mes, 1) as data,
+    {{ data_do_mes('ano', 'mes') }} as data,
     aeroporto_de_origem_sigla,
     aeroporto_de_destino_sigla,
     natureza,
@@ -25,5 +25,5 @@ from {{ ref('stg_anac_voos') }}
 
 -- em execuções incrementais, reprocessa só a partir do último mês carregado
 {% if is_incremental() %}
-where make_date(ano, mes, 1) >= (select max(data) from {{ this }})
+where {{ data_do_mes('ano', 'mes') }} >= (select max(data) from {{ this }})
 {% endif %}

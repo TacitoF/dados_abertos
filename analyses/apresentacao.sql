@@ -83,3 +83,4 @@ where t.ano in (2025, 2026)
   and t.mes <= 10
 group by t.ano
 order by t.ano;
+
