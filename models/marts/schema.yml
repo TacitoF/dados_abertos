@@ -41,7 +41,17 @@ models:
         tests:
           - not_null
 
-  - name: fct_voos_mensal
+  - name: fct_transporte_mensal
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - sk_empresa
+              - sk_tempo
+              - sk_aeroporto_origem
+              - sk_aeroporto_destino
+              - natureza
+              - grupo_de_voo
     columns:
       - name: sk_empresa
         tests:
@@ -51,29 +61,37 @@ models:
                 to: ref('dim_empresa')
                 field: sk_empresa
 
-      - name: data
+      - name: sk_tempo
         tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_tempo')
-                field: data
+                field: sk_tempo
 
-      - name: aeroporto_de_origem_sigla
+      - name: sk_aeroporto_origem
         tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_aeroporto')
-                field: sigla
+                field: sk_aeroporto
 
-      - name: aeroporto_de_destino_sigla
+      - name: sk_aeroporto_destino
         tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_aeroporto')
-                field: sigla
+                field: sk_aeroporto
 
       - name: decolagens
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: horas_voadas
         tests:
           - dbt_utils.expression_is_true:
               arguments:
@@ -91,58 +109,32 @@ models:
               arguments:
                 expression: ">= 0"
 
-      - name: horas_voadas
-        tests:
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: ">= 0"
-
       - name: distancia_voada_km
         tests:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
 
-      - name: fct_carga_mensal
-        columns:
-          - name: sk_empresa
-            tests:
-              - not_null
-              - relationships:
-                  arguments:
-                    to: ref('dim_empresa')
-                    field: sk_empresa
+      - name: carga_paga_kg
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
 
-          - name: data
-            tests:
-              - not_null
-              - relationships:
-                  arguments:
-                    to: ref('dim_tempo')
-                    field: data
+      - name: carga_gratis_kg
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
 
-          - name: aeroporto_de_origem_sigla
-            tests:
-              - relationships:
-                  arguments:
-                    to: ref('dim_aeroporto')
-                    field: sigla
+      - name: correio_kg
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
 
-          - name: aeroporto_de_destino_sigla
-            tests:
-              - relationships:
-                  arguments:
-                    to: ref('dim_aeroporto')
-                    field: sigla
-
-          - name: carga_paga_kg
-            tests:
-              - dbt_utils.expression_is_true:
-                  arguments:
-                    expression: ">= 0"
-                    
-          - name: bagagem_kg
-            tests:
-              - dbt_utils.expression_is_true:
-                  arguments:
-                    expression: ">= 0"
+      - name: bagagem_kg
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
