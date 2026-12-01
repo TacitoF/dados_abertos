@@ -29,6 +29,7 @@ todos as (
 )
 
 select
+    {{ chave_aeroporto('sigla') }} as sk_aeroporto,
     sigla,
     max(nome) as nome,
     max(uf) as uf,

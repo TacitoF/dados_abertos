@@ -3,6 +3,10 @@ version: 2
 models:
   - name: dim_tempo
     columns:
+      - name: sk_tempo
+        tests:
+          - not_null
+          - unique
       - name: data
         tests:
           - not_null
@@ -25,6 +29,10 @@ models:
 
   - name: dim_aeroporto
     columns:
+      - name: sk_aeroporto
+        tests:
+          - not_null
+          - unique
       - name: sigla
         tests:
           - not_null

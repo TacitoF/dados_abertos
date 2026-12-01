@@ -11,6 +11,7 @@ with calendario as (
 )
 
 select
+    {{ chave_tempo('date_' ~ granularidade) }} as sk_tempo,
     cast(date_{{ granularidade }} as date) as data,
     extract(year from date_{{ granularidade }})::int as ano,
     extract(month from date_{{ granularidade }})::int as mes,
