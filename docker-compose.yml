@@ -1,0 +1,40 @@
+# Deploy do projeto ANAC: banco, carga dos dados brutos e dbt.
+# Uso: veja o README.
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-analytics}
+    ports:
+      - "${POSTGRES_PORTA:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Baixa (ou lê de ./dados) o CSV da ANAC e recarrega raw_anac.dados_estatisticos.
+  # Só roda quando chamado: docker compose run --rm carga
+  carga:
+    build:
+      context: ./docker
+      dockerfile: carga.Dockerfile
+    profiles: ["ferramentas"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-analytics}
+    volumes:
+      - ./dados:/dados:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
