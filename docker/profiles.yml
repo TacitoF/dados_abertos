@@ -1,0 +1,14 @@
+# Perfil usado dentro do Docker. Não tem senha: tudo vem das variáveis do .env.
+# O ambiente local continua usando ~/.dbt/profiles.yml.
+dados_abertos:
+  target: docker
+  outputs:
+    docker:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'postgres') }}"
+      port: 5432
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'analytics') }}"
+      schema: dbt_anac
+      threads: 4

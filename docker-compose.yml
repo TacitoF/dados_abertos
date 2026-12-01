@@ -36,5 +36,29 @@ services:
       postgres:
         condition: service_healthy
 
+  # Roda o dbt. Padrão: dbt build. Outros comandos: docker compose run --rm dbt test
+  dbt:
+    build: .
+    image: dados_abertos-dbt
+    profiles: ["ferramentas"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Documentação do dbt em http://localhost:8080
+  docs:
+    image: dados_abertos-dbt
+    build: .
+    profiles: ["docs"]
+    env_file: .env
+    entrypoint: ["sh", "-c"]
+    command: ["dbt docs generate && dbt docs serve --host 0.0.0.0 --port 8080 --no-browser"]
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:

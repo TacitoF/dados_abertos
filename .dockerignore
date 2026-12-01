@@ -1,0 +1,8 @@
+# fora da imagem: segredos, dados, artefatos gerados e controle de versão
+.env
+dados/
+target/
+logs/
+dbt_packages/
+.git/
+.superpowers/
