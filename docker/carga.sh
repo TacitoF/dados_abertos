@@ -21,8 +21,10 @@ fi
 # A 1ª linha do arquivo é "Atualizado em: ..." e a 2ª é o cabeçalho.
 cabecalho="$(sed -n '2p' "$arquivo" | tr -d '"\r' | tr '[:upper:]' '[:lower:]')"
 
-# Cada coluna vira "nome varchar". Os nomes vêm do arquivo, então só aceita identificadores simples.
-colunas=""
+# Os nomes vêm do arquivo, então só aceita identificadores simples.
+colunas=""        # "nome varchar, ..." para criar a tabela
+lista=""          # "nome, ..." para o \copy mapear por nome, não por posição
+novas=""          # colunas que a ANAC possa ter acrescentado depois da 1ª carga
 IFS=';' read -ra nomes <<< "$cabecalho"
 for nome in "${nomes[@]}"; do
     if [[ ! "$nome" =~ ^[a-z_][a-z0-9_]*$ ]]; then
@@ -30,15 +32,21 @@ for nome in "${nomes[@]}"; do
         exit 1
     fi
     colunas="${colunas:+$colunas, }$nome varchar"
+    lista="${lista:+$lista, }$nome"
+    novas="${novas}alter table raw_anac.dados_estatisticos add column if not exists $nome varchar;"$'\n'
 done
 echo "Cabeçalho com ${#nomes[@]} colunas."
 
+# Se a ANAC mudar a ordem das colunas, a lista no \copy mantém cada valor na coluna certa.
+# Coluna nova é acrescentada; coluna que sumir do arquivo fica nula.
 sql="$(mktemp)"
 cat > "$sql" <<SQL
+set client_min_messages = warning;
 create schema if not exists raw_anac;
 create table if not exists raw_anac.dados_estatisticos ($colunas);
+$novas
 truncate raw_anac.dados_estatisticos;
-\copy raw_anac.dados_estatisticos from pstdin with (format csv, header true, delimiter ';', encoding 'UTF8')
+\copy raw_anac.dados_estatisticos ($lista) from pstdin with (format csv, header true, delimiter ';', encoding 'UTF8')
 select count(*) as linhas_carregadas from raw_anac.dados_estatisticos;
 SQL
 

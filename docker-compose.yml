@@ -8,15 +8,19 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-analytics}
+    # só acessível deste computador (127.0.0.1), não pela rede
     ports:
-      - "${POSTGRES_PORTA:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORTA:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # testa por TCP: na 1ª inicialização o Postgres sobe um servidor temporário só no socket,
+    # e o teste pelo socket daria "pronto" antes da hora
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 10s
 
   # Baixa (ou lê de ./dados) o CSV da ANAC e recarrega raw_anac.dados_estatisticos.
   # Só roda quando chamado: docker compose run --rm carga
@@ -55,7 +59,7 @@ services:
     entrypoint: ["sh", "-c"]
     command: ["dbt docs generate && dbt docs serve --host 0.0.0.0 --port 8080 --no-browser"]
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
